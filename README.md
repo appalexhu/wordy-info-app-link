@@ -2,7 +2,7 @@
 
 The page Wordy's social bio links and creator links point to. It gets people out of TikTok's (Instagram's, …) in-app browser and into the App Store / Google Play, and records where they came from.
 
-Single static page, no build step: `index.html` (markup, CSS, logic), `i18n.js` (30 languages), `assets/`, `_redirects` (every path serves `index.html`).
+Single static page, no build step: `index.html` (markup, CSS, logic), `i18n.js` (31 languages), `assets/`, `_redirects` (every path serves `index.html`).
 
 ## Links
 
@@ -54,6 +54,17 @@ Test any mode on a computer: `?mod=ios-app|android-app|ios|android|desktop`, opt
 **PostHog** (EU, the app's project, anonymous, no person profiles): `escape_view`, `escape_store_click {method}`, `escape_help {reason}`, `escape_copy`, `escape_success`, `escape_auto_stuck`, each with `handle`, `link_type`, `channel`, `inapp`, `escape_mode`, `lang`. This counts visits and taps even when AppsFlyer files the install as organic.
 
 **Apple campaign links:** every App Store link carries `pt=127250705` (Appalex provider token) and `ct=<handle>_<platform>` (max 30 chars, dots become `_`). Results: App Store Connect → Analytics → Acquisition → Campaigns, once a campaign has 5+ installs.
+
+## Tests
+
+```sh
+node --test tests/*.test.mjs
+```
+
+- `tests/static.test.mjs`: every language has the English keys and placeholders, every `data-i` key exists, the head script parses handles, platforms, old parameters and in-app browsers.
+- `tests/page.test.mjs`: headless Chrome (`CHROME=` to override the path) opens the page on 127.0.0.1 in every mode and checks the App Store / Play / OneLink links, AppsFlyer parameters and events, and all 31 languages. Every other host is unreachable, so nothing reaches AppsFlyer, PostHog or Apple. `SHOTS=<dir>` saves a full-size screenshot per mode.
+
+The tests are not deployed (`deploy.sh` copies only the site files).
 
 ## Deploy
 

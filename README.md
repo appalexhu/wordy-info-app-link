@@ -61,6 +61,8 @@ Test any mode on a computer: `?mod=ios-app|android-app|ios|android|desktop`, opt
 node --test tests/*.test.mjs
 ```
 
+Needs Node 22 or newer (the Chrome test uses the built-in `WebSocket`) and a Chrome, Chromium or Brave install.
+
 - `tests/static.test.mjs`: every language has the English keys and placeholders, every `data-i` key exists, the head script parses handles, platforms, old parameters and in-app browsers.
 - `tests/page.test.mjs`: headless Chrome (`CHROME=` to override the path) opens the page on 127.0.0.1 in every mode and checks the App Store / Play / OneLink links, AppsFlyer parameters and events, and all 31 languages. Every other host is unreachable, so nothing reaches AppsFlyer, PostHog or Apple. `SHOTS=<dir>` saves a full-size screenshot per mode.
 

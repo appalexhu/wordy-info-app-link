@@ -74,7 +74,15 @@ async function open(path, { ua, mobile = true, wait = 1500, shot } = {}) {
   if (mobile) await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }, sessionId);
   else await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false }, sessionId);
   if (ua) await send('Emulation.setUserAgentOverride', { userAgent: ua }, sessionId);
+  // `wait` counts from the load event, not from navigate: on a busy machine a fixed sleep after navigate made the
+  // auto-open / language checks flaky (the page had not run its script yet).
+  let loaded;
+  const onLoad = new Promise((r) => { loaded = r; });
+  const ll = (m) => { if (m.sessionId === sessionId && m.method === 'Page.loadEventFired') loaded(); };
+  listeners.add(ll);
   await send('Page.navigate', { url: `http://127.0.0.1:${port}${path}` }, sessionId);
+  await Promise.race([onLoad, new Promise((r) => setTimeout(r, 15000))]);
+  listeners.delete(ll);
   await new Promise((r) => setTimeout(r, wait));
   const { result } = await send('Runtime.evaluate', { returnByValue: true, expression: `({
     mod: document.documentElement.dataset.mod, lang: document.documentElement.lang, dir: document.documentElement.dir,

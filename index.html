@@ -1,571 +1,709 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordy App</title>
-    <script>
-        // Detect if user is on Android or iOS
-        function isAndroid() {
-            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-            return /android/i.test(userAgent);
-        }
-        
-        function isIOS() {
-            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-            
-            // Check for iOS devices (including TikTok in-app browser)
-            if (/iPhone|iPad|iPod/.test(userAgent) && !window.MSStream) {
-                console.log('iOS detected via iPhone/iPad/iPod in UA');
-                return true;
-            }
-            
-            // Check for BytedanceWebview + iPhone OS (TikTok iOS specific pattern)
-            if (/BytedanceWebview/i.test(userAgent) && /iPhone OS/i.test(userAgent)) {
-                console.log('TikTok iOS detected (BytedanceWebview + iPhone OS)');
-                return true;
-            }
-            
-            // Check for musical_ly (TikTok's old name) + iPhone OS
-            if (/musical_ly/i.test(userAgent) && /iPhone OS/i.test(userAgent)) {
-                console.log('TikTok iOS detected (musical_ly + iPhone OS)');
-                return true;
-            }
-            
-            // Check for BytedanceWebview without Android = likely iOS
-            if (/BytedanceWebview/i.test(userAgent) && !/Android/i.test(userAgent)) {
-                console.log('BytedanceWebview detected, not Android - assuming iOS');
-                return true;
-            }
-            
-            // Check for iPad on iOS 13+ (reports as Mac)
-            if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
-                return true;
-            }
-            
-            // Check iOS via platform
-            if (navigator.platform && /iPhone|iPod|iPad/.test(navigator.platform)) {
-                return true;
-            }
-            
-            return false;
-        }
-        
-        // Store detection globally
-        const IS_ANDROID = isAndroid();
-        const IS_IOS = isIOS();
-        
-        // Debug info
-        console.log('User Agent:', navigator.userAgent);
-        console.log('Platform:', navigator.platform);
-        console.log('Vendor:', navigator.vendor);
-        console.log('IS_ANDROID:', IS_ANDROID);
-        console.log('IS_IOS:', IS_IOS);
-        
-        // Campaign-based OneLink routing (matching AppsFlyer setup)
-        const ONELINK_CAMPAIGNS = {
-            'wordyapp': 'https://app.wordy.info/0206/wordyapp',
-            'wordymagyar': 'https://app.wordy.info/0206/wordymagyar',
-            'gaby': 'https://app.wordy.info/0206/gaby',
-            'speakeasymatyastt': 'https://app.wordy.info/0206/speakeasymatyastt',
-            'language_learning_wordy': 'https://app.wordy.info/0206/language_learning_wordy',
-            // Add more campaigns here as needed
-            'default': 'https://app.wordy.info/0206/default'
-        };
+<meta charset="UTF-8" />
+<script>
+/* In-app browser + link source, before anything renders.
+   Sources: get.wordy.info/<handle>[?p=tt|ig|yt|fb]; legacy ?c= / ?campaign= / ?p=&i= / ?platform=&influencer=. */
+(function(w,l,ua){
+var A=[['tiktok',/musical_ly|BytedanceWebview|TikTok|\btrill\b|trill_|Aweme|ByteLocale|ultralite/i],['threads',/Barcelona/i],
+['instagram',/Instagram/i],['messenger',/Messenger|MessengerForiOS|FB_IAB\/Orca/i],['facebook',/FBAN|FBAV|FB_IAB|FBIOS|FB4A|\[FB/i],
+['linkedin',/LinkedInApp/i],['snapchat',/Snapchat/i],['pinterest',/Pinterest/i],['x',/Twitter/i]],a='',i;
+for(i=0;i<A.length;i++)if(A[i][1].test(ua)){a=A[i][0];break}
+var q=l.search,g=function(k){var x=q.match(new RegExp('[?&]'+k+'=([^&#]*)','i'));if(!x)return '';var d=x[1].replace(/\+/g,' ');
+try{d=decodeURIComponent(d)}catch(e){}return d.toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40)};
+var m=l.pathname.match(/^\/(?:tt\/|letoltes\/|l\/)?([a-z0-9][a-z0-9_.-]{0,39})\/?$/i),h=m?m[1].toLowerCase():'';
+if(/^(index\.html|assets|favicon.*)$/.test(h))h='';
+h=h||g('i')||g('influencer')||g('c')||g('campaign')||g('src');
+var P={tt:'tiktok',ig:'instagram',yt:'youtube',fb:'facebook',th:'threads',sc:'snapchat'},
+p=g('p')||g('platform')||g('af_channel')||(g('pid').match(/tiktok|instagram|youtube|facebook/)||[''])[0];
+w.__w={app:a,handle:h.replace(/\.+$/,''),plat:P[p]||p||''};
+})(window,location,navigator.userAgent||'');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Wordy: Learn languages with movies</title>
+<meta name="description" content="Wordy: learn languages with movies and series. Free on iPhone and Android." />
+<meta name="theme-color" content="#05050c" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://get.wordy.info/" />
+<meta property="og:site_name" content="Wordy" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://get.wordy.info/" />
+<meta property="og:title" content="Wordy: Learn languages with movies" />
+<meta property="og:description" content="Learn languages with movies and series. Free on iPhone and Android." />
+<meta property="og:image" content="https://get.wordy.info/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="/assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<link rel="preconnect" href="https://itunes.apple.com" crossorigin />
+<style>
+:root{
+  --night:#05050c; --night-2:#0a0a16;
+  --lime:#7471ff; --lime-soft:#b9b8ff; --aqua:#6ad5ff; --amber:#ffab3d;
+  --ink:#f1f1fb; --ink-2:rgba(228,228,248,.66); --ink-3:rgba(228,228,248,.44);
+  --hair:rgba(255,255,255,.08); --btn-ink:#ffffff;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro','SF Pro Text','SF Pro Display',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.36,.5,1);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  min-height:100vh; min-height:100dvh; overflow:hidden;
+  background:var(--night); color:var(--ink); font:400 16px/1.45 var(--font);
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
 
-        // Platform to AppsFlyer media source mapping
-        const PLATFORM_MEDIA_SOURCES = {
-            'ig': 'Social_instagram',
-            'fb': 'Social_facebook',
-            'yt': 'Social_youtube',
-            'tt': 'Social_tiktok'
-        };
+/* ---------- ÉG: fény, holdívek, csillagok ---------- */
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sky::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(70% 45% at 50% -8%,rgba(110,100,255,.20),transparent 70%),
+    radial-gradient(40% 35% at 8% 4%,rgba(106,213,255,.08),transparent 70%),
+    radial-gradient(50% 40% at 100% 60%,rgba(116,113,255,.05),transparent 70%)}
+.arc{position:absolute;left:50%;border-radius:50%;
+  border:1px solid transparent;
+  background:conic-gradient(from var(--a,0deg),transparent 0 52%,rgba(116,113,255,.55) 64%,rgba(106,213,255,.4) 72%,transparent 84%) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;
+  mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;
+  filter:drop-shadow(0 0 6px rgba(116,113,255,.35))}
+.arc-1{width:170vmax;height:170vmax;top:28vh;transform:translateX(-50%);--a:180deg;animation:spin 60s linear infinite}
+.arc-2{width:120vmax;height:120vmax;top:40vh;transform:translateX(-50%);--a:30deg;opacity:.55;animation:spin 80s linear infinite reverse}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.stars{position:absolute;inset:0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.7),transparent 60%),
+    radial-gradient(1px 1px at 82% 12%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(1.4px 1.4px at 68% 30%,rgba(185,184,255,.7),transparent 60%),
+    radial-gradient(1px 1px at 24% 38%,rgba(255,255,255,.45),transparent 60%),
+    radial-gradient(1.2px 1.2px at 90% 44%,rgba(106,213,255,.6),transparent 60%),
+    radial-gradient(1px 1px at 6% 52%,rgba(255,255,255,.4),transparent 60%),
+    radial-gradient(1px 1px at 46% 8%,rgba(255,255,255,.5),transparent 60%);
+  animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
 
-        let finalURL = '';
+/* ---------- FELSŐ SÁV + HERO (a lap mögött) ---------- */
+.page{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.disc{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#5e5ce6;
+  box-shadow:0 6px 18px -6px rgba(116,113,255,.55)}
+.disc img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(14px,3.5vh,34px)}
+.orb{position:relative;width:clamp(78px,15vh,124px);aspect-ratio:1;border-radius:50%;
+  animation:float 6s ease-in-out infinite}
+.orb::before{content:"";position:absolute;inset:-28%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(116,113,255,.32),rgba(116,113,255,.08) 60%,transparent);filter:blur(6px);
+  animation:breathe 4s ease-in-out infinite}
+.orb-ball{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#7d7aff,#4c49d6);
+  box-shadow:0 24px 50px -18px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.18)}
+.orb-ball img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+.orb-ball::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(60% 40% at 32% 18%,rgba(255,255,255,.38),transparent 70%),
+    radial-gradient(80% 50% at 50% 115%,rgba(116,113,255,.28),transparent 70%)}
+.orb-ring{position:absolute;inset:-12%;border-radius:50%;border:1px solid rgba(116,113,255,.22);
+  animation:ring 3.2s var(--ease) infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes ring{0%{transform:scale(.92);opacity:0}30%{opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.h-title{margin-top:clamp(14px,2.6vh,24px);font-weight:300;font-size:clamp(26px,4.4vh,40px);line-height:1.04;letter-spacing:-.035em}
+.h-title span{display:block;color:rgba(241,241,251,.38)}
+.h-title .h1{color:inherit}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:clamp(10px,2vh,18px);max-width:360px}
+.chip{font-size:12.5px;padding:6px 11px;border-radius:999px;color:var(--ink-2);
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.045));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.chip b{font-weight:inherit}
+.chip i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.rating{margin-top:10px;font-size:12.5px;color:var(--ink-3)}
+.rating b{font-weight:500;color:var(--lime)}
+/* telefonon a hero a lap fölötti szabad helyhez igazodik (a JS méri: --orb, .kompakt, .mini, .no-orb) */
+@media (max-width:759px){
+  .orb{width:var(--orb,clamp(78px,15vh,124px))}
+  .kompakt .chips,.kompakt .rating{display:none}
+  .mini .h-title{display:none}
+  .no-orb .orb{display:none}
+}
 
-        // Initialize routing based on platform and campaign
-        (function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const campaign = urlParams.get('campaign') || urlParams.get('c') || 'default';
-            const influencerPlatform = urlParams.get('p') || urlParams.get('platform');
-            const influencer = urlParams.get('i') || urlParams.get('influencer');
-            const isInfluencerLink = influencerPlatform && influencer;
+/* ---------- ALSÓ LAP ---------- */
+.scrim{position:fixed;inset:0;z-index:2;background:linear-gradient(180deg,transparent 30%,rgba(5,5,12,.55));
+  opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.is-open .scrim{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0 auto;max-width:520px;
+  padding:58px 20px calc(18px + var(--safe-b));text-align:center;border-radius:32px 32px 0 0;
+  background:linear-gradient(180deg,rgba(26,26,46,.78),rgba(9,9,20,.94) 46%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -30px 60px -30px rgba(0,0,0,.8),0 -1px 0 rgba(116,113,255,.08);
+  transform:translateY(105%);transition:transform .75s var(--spring)}
+.is-open .sheet{transform:translateY(0)}
+.sheet::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.14)}
+.app-ico{position:absolute;left:50%;top:-40px;width:80px;height:80px;margin-left:-40px}
+.app-ico img{width:100%;height:100%;border-radius:22px;display:block;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 36px -12px rgba(0,0,0,.9),0 0 46px -6px rgba(116,113,255,.42)}
+.app-ico .badge{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;background:var(--lime);color:var(--btn-ink);
+  box-shadow:0 0 0 3px #0d0d1c,0 6px 16px -4px rgba(116,113,255,.7);animation:pop 2.6s var(--spring) infinite}
+.app-ico .badge svg{width:14px;height:14px}
+@keyframes pop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.18)}}
+.close{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  color:var(--ink-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);background:rgba(255,255,255,.04)}
+.close svg{width:14px;height:14px}
+/* a lap tartalma görgethető, ha nem fér ki (az ikon kilóghat felül, ezért nem maga a lap görget) */
+.sheet-in{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;
+  margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.sheet-in::-webkit-scrollbar{display:none}
+.sugo-nyitva .brand{visibility:hidden}
+.eyebrow{font-size:13px;color:var(--ink-3);letter-spacing:.01em}
+.s-title{margin-top:6px;font-weight:400;font-size:29px;line-height:1.06;letter-spacing:-.03em}
+.s-title span{display:block}
+.s-title .t2{color:rgba(241,241,251,.42)}
+.sub{margin:12px auto 0;max-width:330px;font-size:15px;line-height:1.45;color:var(--ink-2)}
 
-            if (IS_IOS) {
-                // iOS: Direct App Store link to avoid TikTok blocking
-                finalURL = 'https://apps.apple.com/us/app/learn-languages-wordy/id6670703228';
-                console.log('Platform:', 'iOS (TikTok safe mode)');
-                console.log('iOS detected: Using direct App Store link');
+/* ---------- CTA + nyilak ---------- */
+.cta-wrap{position:relative;margin:30px auto 0;max-width:420px}
+.arrow{position:absolute;top:-30px;width:34px;height:44px;z-index:2;pointer-events:none}
+.arrow.l{left:4px;transform:rotate(-32deg)}
+.arrow.r{right:4px;transform:scaleX(-1) rotate(-32deg)}
+.arrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));animation:bob 1.15s ease-in-out infinite alternate}
+.arrow.r svg{animation-delay:.18s}
+@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+.cta{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;
+  border-radius:999px;overflow:hidden;text-decoration:none;
+  background:var(--lime);color:var(--btn-ink);font-size:clamp(14px,4.4vw,17px);font-weight:500;letter-spacing:-.01em;padding:0 16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 22px -12px rgba(30,20,150,.55),0 16px 40px -14px rgba(116,113,255,.75);
+  -webkit-touch-callout:default; /* KELL: e nélkül iOS-en nem jön elő a „Link megnyitása” menü */
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  animation:glow 2.2s ease-out infinite;transition:transform .25s var(--ease)}
+.cta:active{transform:scale(.985)}
+@keyframes glow{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 22px -12px rgba(30,20,150,.55),0 16px 40px -14px rgba(116,113,255,.75),0 0 0 0 rgba(116,113,255,.45)}
+  100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 22px -12px rgba(30,20,150,.55),0 16px 40px -14px rgba(116,113,255,.75),0 0 0 16px rgba(116,113,255,0)}}
+.cta::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:34%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);
+  animation:shine 3s var(--ease) infinite;pointer-events:none}
+@keyframes shine{0%,55%{left:-40%}100%{left:120%}}
+.cta .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(10,8,60,.26);pointer-events:none}
+.cta.is-holding .fill{width:100%;transition:width .55s linear}
+.cta .ico{position:relative;width:24px;height:24px;flex:none}
+.cta .ico svg{width:100%;height:100%;display:block}
+.cta .ico::before{content:"";position:absolute;left:5px;top:-1px;width:12px;height:12px;border-radius:50%;
+  border:1.5px solid currentColor;opacity:0;animation:tap 1.6s ease-out infinite}
+@keyframes tap{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.cta .lbl{position:relative;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cta.is-shake{animation:shake .5s var(--ease)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 
-                // Determine media source
-                let mediaSource;
-                if (isInfluencerLink) {
-                    mediaSource = PLATFORM_MEDIA_SOURCES[influencerPlatform.toLowerCase()] || 'Social_tiktok';
-                } else {
-                    const campaignMediaSources = {
-                        'language_learning_wordy': 'Social_instagram'
-                    };
-                    mediaSource = campaignMediaSources[campaign.toLowerCase()] || urlParams.get('pid') || 'Social_tiktok';
-                }
+/* iOS lépések: tartsd lenyomva, aztán „Link megnyitása” */
+.steps{list-style:none;display:flex;flex-direction:column;gap:10px;margin:18px auto 0;max-width:340px;text-align:start}
+.steps li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--ink-2);transition:color .3s}
+.steps .n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:500;color:var(--ink);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .3s,color .3s}
+.menu-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:10px;
+  background:rgba(60,64,62,.85);color:#fff;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.menu-pill svg{width:15px;height:15px}
+.steps li.is-now{color:var(--ink)}
+.steps li.is-now .n{background:var(--lime);color:var(--btn-ink);box-shadow:none}
+.steps li.is-now .menu-pill{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 0 rgba(116,113,255,.5)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 5px rgba(116,113,255,0)}}
 
-                const trackingData = {
-                    app_id: 'id6670703228',
-                    media_source: mediaSource,
-                    campaign: isInfluencerLink ? influencerPlatform : campaign,
-                    af_channel: urlParams.get('af_channel') || 'social',
-                    af_ad: urlParams.get('af_ad') || (isInfluencerLink ? 'influencer' : 'bio_link'),
-                    af_siteid: window.location.hostname,
-                    click_time: new Date().toISOString(),
-                    user_agent: navigator.userAgent,
-                    ip: 'auto'
-                };
+/* másodlagos gombok, súgó */
+.alt{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ghost{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px;border-radius:999px;font-size:14px;color:var(--ink-2);text-decoration:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.045));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ghost svg{width:15px;height:15px}
+.help{margin:14px auto 0;max-width:360px;padding:14px 16px;border-radius:18px;text-align:start;font-size:14px;color:var(--ink-2);
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:rise .45s var(--ease)}
+.help p+p{margin-top:8px}
+.help strong{font-weight:500;color:var(--ink)}
+.help .k{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:rgba(255,255,255,.1);color:var(--ink);font-weight:500;line-height:1}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fine{margin-top:14px;font-size:12px;color:var(--ink-3)}
 
-                // AppsFlyer Click API (no auth needed)
-                const clickUrl = `https://impression.appsflyer.com/${trackingData.app_id}/click`;
-                const clickParams = new URLSearchParams({
-                    pid: trackingData.media_source,
-                    c: trackingData.campaign,
-                    af_channel: trackingData.af_channel,
-                    af_ad: trackingData.af_ad,
-                    af_siteid: trackingData.af_siteid,
-                    clickid: Date.now().toString()
-                });
+/* jobb felső sarok: „⋯ ide koppints” */
+.corner{direction:ltr;position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;z-index:4;display:flex;align-items:flex-start;gap:6px;
+  font-size:13px;color:var(--btn-ink);pointer-events:none;animation:rise .4s var(--ease)}
+.corner .bubble{margin-top:22px;padding:7px 11px;border-radius:12px 4px 12px 12px;background:var(--lime);box-shadow:0 10px 26px -8px rgba(116,113,255,.7);font-weight:500}
+.corner svg{width:34px;height:34px;color:var(--lime);animation:nudge 1s ease-in-out infinite alternate;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+@keyframes nudge{from{transform:translate(0,0)}to{transform:translate(4px,-4px)}}
 
-                // Add influencer tracking to click params
-                if (isInfluencerLink) {
-                    clickParams.set('af_sub1', influencer);
-                }
+/* átirányítás folyamatjelző (rendes böngészőben) */
+.bar{height:3px;margin:22px auto 0;max-width:260px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--lime));border-radius:3px;animation:load 1.8s var(--ease) forwards}
+@keyframes load{to{width:100%}}
 
-                // Send click event via invisible pixel
-                const img = new Image(1, 1);
-                img.src = clickUrl + '?' + clickParams.toString();
-                img.style.display = 'none';
-                document.body.appendChild(img);
+/* gépen: QR */
+.qr{display:block;width:168px;height:168px;margin:22px auto 0;padding:12px;border-radius:22px;background:#fff;box-shadow:0 0 50px -10px rgba(116,113,255,.45)}
+.stores{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.store{display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border-radius:15px;text-decoration:none;color:var(--ink);
+  background:radial-gradient(80% 60% at 50% 120%,rgba(116,113,255,.22),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 55%,rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06),0 16px 40px -18px rgba(116,113,255,.55)}
+.store svg{width:22px;height:22px}
+.store span{display:flex;flex-direction:column;line-height:1.1;text-align:start}
+.store small{font-size:10.5px;color:var(--ink-2)}
+.store b{font-weight:500;font-size:15px}
 
-                // Apple's App Store Analytics campaign tracking
-                const ctValue = isInfluencerLink ? `${influencerPlatform}_${influencer}` : campaign;
-                if (ctValue !== 'default') {
-                    const storeParams = new URLSearchParams({
-                        ct: ctValue,
-                        mt: '8'
-                    });
-                    finalURL = finalURL + '&' + storeParams.toString();
-                }
+/* bezárt lap: lebegő gomb */
+.reopen{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));z-index:3;transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:500;
+  background:var(--lime);color:var(--btn-ink);box-shadow:0 16px 40px -14px rgba(116,113,255,.75);animation:rise .4s var(--ease)}
+.reopen svg{width:16px;height:16px}
 
-                console.log('AppsFlyer tracking sent for iOS:', trackingData);
-                if (isInfluencerLink) {
-                    console.log('Influencer:', influencer, '| Platform:', influencerPlatform);
-                }
-            } else {
-                // Android and others: Use OneLink for tracking
-                if (isInfluencerLink) {
-                    // Influencer link: https://app.wordy.info/0206/{platform}?af_sub1={influencer}
-                    finalURL = `https://app.wordy.info/0206/${influencerPlatform}`;
-                    const passThroughParams = {
-                        af_sub1: influencer,
-                        pid: PLATFORM_MEDIA_SOURCES[influencerPlatform.toLowerCase()] || 'Social_tiktok',
-                        c: influencerPlatform,
-                        af_ad: 'influencer'
-                    };
-                    finalURL = finalURL + '?' + new URLSearchParams(passThroughParams).toString();
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);z-index:5;transform:translateX(-50%);max-width:calc(100% - 32px);
+  padding:11px 16px;border-radius:14px;font-size:14px;text-align:center;color:var(--ink);
+  background:rgba(22,22,40,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -12px rgba(0,0,0,.8);
+  animation:rise .35s var(--ease)}
 
-                    console.log('Platform:', 'Android/Desktop (Influencer)');
-                    console.log('Influencer:', influencer, '| Platform:', influencerPlatform);
-                    console.log('OneLink URL:', finalURL);
-                } else {
-                    // Regular campaign link
-                    if (ONELINK_CAMPAIGNS[campaign.toLowerCase()]) {
-                        finalURL = ONELINK_CAMPAIGNS[campaign.toLowerCase()];
-                    } else {
-                        finalURL = `https://app.wordy.info/0206/${campaign}`;
-                    }
-
-                    const passThroughParams = {};
-                    passThroughParams.c = campaign;
-
-                    const allowedParams = ['pid', 'af_channel', 'af_ad', 'af_adset', 'af_sub1', 'af_sub2', 'af_sub3', 'af_sub4', 'af_sub5'];
-                    for (let [key, value] of urlParams) {
-                        if (allowedParams.includes(key) || key.startsWith('af_')) {
-                            passThroughParams[key] = value;
-                        }
-                    }
-
-                    if (!passThroughParams.pid) {
-                        passThroughParams.pid = 'tiktok_bio';
-                    }
-
-                    finalURL = finalURL + '?' + new URLSearchParams(passThroughParams).toString();
-
-                    console.log('Platform:', 'Android/Desktop');
-                    console.log('Campaign:', campaign);
-                    console.log('OneLink URL:', finalURL);
-                }
-            }
-        })();
-        
-        const translations = {
-            'en': {
-                title: IS_ANDROID ? 'Search "Wordy" on Google Play' : 'Search "Wordy" on the App Store',
-                download: 'Download App',
-                popup: 'On <span class="tiktok-icon"></span> you need to tap on the <span class="three-dots"></span> and then tap on <span class="highlight">"Open in browser"</span> to download the app for free.'
-            },
-            'ar': {
-                title: IS_ANDROID ? 'ابحث عن "Wordy" في Google Play' : 'ابحث عن "Wordy" في App Store',
-                download: 'تحميل التطبيق',
-                popup: 'في <span class="tiktok-icon"></span> تحتاج إلى النقر على <span class="three-dots"></span> ثم النقر على <span class="highlight">"فتح في المتصفح"</span> لتحميل التطبيق مجانًا.'
-            },
-            'ca': {
-                title: IS_ANDROID ? 'Cerca "Wordy" a Google Play' : 'Cerca "Wordy" a l\'App Store',
-                download: 'Descarregar App',
-                popup: 'A <span class="tiktok-icon"></span> has de tocar <span class="three-dots"></span> i després tocar <span class="highlight">"Obrir al navegador"</span> per descarregar l\'aplicació gratuïtament.'
-            },
-            'zh_cn': {
-                title: IS_ANDROID ? '在Google Play搜索"Wordy"' : '在App Store搜索"Wordy"',
-                download: '下载应用',
-                popup: '在<span class="tiktok-icon"></span>上，您需要点击<span class="three-dots"></span>然后点击<span class="highlight">"在浏览器中打开"</span>来免费下载应用。'
-            },
-            'zh_tw': {
-                title: IS_ANDROID ? '在Google Play搜尋"Wordy"' : '在App Store搜尋"Wordy"',
-                download: '下載應用程式',
-                popup: '在<span class="tiktok-icon"></span>上，您需要點擊<span class="three-dots"></span>然後點擊<span class="highlight">"在瀏覽器中開啟"</span>來免費下載應用程式。'
-            },
-            'hr': {
-                title: IS_ANDROID ? 'Pretražite "Wordy" na Google Play' : 'Pretražite "Wordy" u App Store',
-                download: 'Preuzmi aplikaciju',
-                popup: 'Na <span class="tiktok-icon"></span> trebate dodirnuti <span class="three-dots"></span> i zatim dodirnuti <span class="highlight">"Otvori u pregledniku"</span> za besplatno preuzimanje aplikacije.'
-            },
-            'cs': {
-                title: IS_ANDROID ? 'Hledejte "Wordy" v Google Play' : 'Hledejte "Wordy" v App Store',
-                download: 'Stáhnout aplikaci',
-                popup: 'Na <span class="tiktok-icon"></span> musíte klepnout na <span class="three-dots"></span> a pak klepnout na <span class="highlight">"Otevřít v prohlížeči"</span> pro bezplatné stažení aplikace.'
-            },
-            'da': {
-                title: IS_ANDROID ? 'Søg efter "Wordy" i Google Play' : 'Søg efter "Wordy" i App Store',
-                download: 'Download App',
-                popup: 'På <span class="tiktok-icon"></span> skal du trykke på <span class="three-dots"></span> og derefter trykke på <span class="highlight">"Åbn i browser"</span> for at downloade appen gratis.'
-            },
-            'nl': {
-                title: IS_ANDROID ? 'Zoek "Wordy" in Google Play' : 'Zoek "Wordy" in de App Store',
-                download: 'Download App',
-                popup: 'Op <span class="tiktok-icon"></span> moet je tikken op <span class="three-dots"></span> en dan tikken op <span class="highlight">"Openen in browser"</span> om de app gratis te downloaden.'
-            },
-            'fi': {
-                title: IS_ANDROID ? 'Hae "Wordy" Google Playsta' : 'Hae "Wordy" App Storesta',
-                download: 'Lataa sovellus',
-                popup: '<span class="tiktok-icon"></span>:ssa sinun täytyy napauttaa <span class="three-dots"></span> ja sitten napauttaa <span class="highlight">"Avaa selaimessa"</span> ladataksesi sovelluksen ilmaiseksi.'
-            },
-            'fr': {
-                title: IS_ANDROID ? 'Recherchez "Wordy" sur Google Play' : 'Recherchez "Wordy" sur l\'App Store',
-                download: 'Télécharger l\'app',
-                popup: 'Sur <span class="tiktok-icon"></span> vous devez appuyer sur <span class="three-dots"></span> puis appuyer sur <span class="highlight">"Ouvrir dans le navigateur"</span> pour télécharger l\'application gratuitement.'
-            },
-            'de': {
-                title: IS_ANDROID ? 'Suche "Wordy" bei Google Play' : 'Suche "Wordy" im App Store',
-                download: 'App herunterladen',
-                popup: 'Auf <span class="tiktok-icon"></span> müssen Sie auf <span class="three-dots"></span> tippen und dann auf <span class="highlight">"Im Browser öffnen"</span> tippen, um die App kostenlos herunterzuladen.'
-            },
-            'el': {
-                title: IS_ANDROID ? 'Αναζητήστε "Wordy" στο Google Play' : 'Αναζητήστε "Wordy" στο App Store',
-                download: 'Λήψη εφαρμογής',
-                popup: 'Στο <span class="tiktok-icon"></span> πρέπει να πατήσετε <span class="three-dots"></span> και μετά να πατήσετε <span class="highlight">"Άνοιγμα στον browser"</span> για να κατεβάσετε την εφαρμογή δωρεάν.'
-            },
-            'he': {
-                title: IS_ANDROID ? 'חפש "Wordy" ב-Google Play' : 'חפש "Wordy" ב-App Store',
-                download: 'הורד אפליקציה',
-                popup: 'ב-<span class="tiktok-icon"></span> עליך להקיש על <span class="three-dots"></span> ואז להקיש על <span class="highlight">"פתח בדפדפן"</span> כדי להוריד את האפליקציה בחינם.'
-            },
-            'hi': {
-                title: IS_ANDROID ? 'Google Play में "Wordy" खोजें' : 'App Store में "Wordy" खोजें',
-                download: 'ऐप डाउनलोड करें',
-                popup: '<span class="tiktok-icon"></span> पर आपको <span class="three-dots"></span> पर टैप करना होगा और फिर मुफ्त में ऐप डाउनलोड करने के लिए <span class="highlight">"ब्राउज़र में खोलें"</span> पर टैप करना होगा।'
-            },
-            'hu': {
-                title: IS_ANDROID ? 'Keresd a "Wordy"-t a Google Play-en' : 'Keresd a "Wordy"-t az App Store-ban',
-                download: 'Alkalmazás letöltése',
-                popup: 'A <span class="tiktok-icon"></span>-on rá kell koppintanod a <span class="three-dots"></span> gombra, majd a <span class="highlight">"Megnyitás böngészőben"</span> opcióra az alkalmazás ingyenes letöltéséhez.'
-            },
-            'id': {
-                title: IS_ANDROID ? 'Cari "Wordy" di Google Play' : 'Cari "Wordy" di App Store',
-                download: 'Unduh Aplikasi',
-                popup: 'Di <span class="tiktok-icon"></span> Anda perlu mengetuk <span class="three-dots"></span> lalu ketuk <span class="highlight">"Buka di browser"</span> untuk mengunduh aplikasi secara gratis.'
-            },
-            'it': {
-                title: IS_ANDROID ? 'Cerca "Wordy" su Google Play' : 'Cerca "Wordy" nell\'App Store',
-                download: 'Scarica l\'app',
-                popup: 'Su <span class="tiktok-icon"></span> devi toccare <span class="three-dots"></span> e poi toccare <span class="highlight">"Apri nel browser"</span> per scaricare l\'app gratuitamente.'
-            },
-            'ja': {
-                title: IS_ANDROID ? 'Google Playで「Wordy」を検索' : 'App Storeで「Wordy」を検索',
-                download: 'アプリをダウンロード',
-                popup: '<span class="tiktok-icon"></span>では<span class="three-dots"></span>をタップしてから<span class="highlight">「ブラウザで開く」</span>をタップして、アプリを無料でダウンロードしてください。'
-            },
-            'ko': {
-                title: IS_ANDROID ? 'Google Play에서 "Wordy" 검색' : 'App Store에서 "Wordy" 검색',
-                download: '앱 다운로드',
-                popup: '<span class="tiktok-icon"></span>에서 <span class="three-dots"></span>를 탭한 다음 <span class="highlight">"브라우저에서 열기"</span>를 탭하여 앱을 무료로 다운로드하세요.'
-            },
-            'ms': {
-                title: IS_ANDROID ? 'Cari "Wordy" di Google Play' : 'Cari "Wordy" di App Store',
-                download: 'Muat turun Aplikasi',
-                popup: 'Di <span class="tiktok-icon"></span> anda perlu ketik <span class="three-dots"></span> dan kemudian ketik <span class="highlight">"Buka dalam pelayar"</span> untuk memuat turun aplikasi secara percuma.'
-            },
-            'no': {
-                title: IS_ANDROID ? 'Søk etter "Wordy" i Google Play' : 'Søk etter "Wordy" i App Store',
-                download: 'Last ned app',
-                popup: 'På <span class="tiktok-icon"></span> må du trykke på <span class="three-dots"></span> og deretter trykke på <span class="highlight">"Åpne i nettleser"</span> for å laste ned appen gratis.'
-            },
-            'pl': {
-                title: IS_ANDROID ? 'Szukaj "Wordy" w Google Play' : 'Szukaj "Wordy" w App Store',
-                download: 'Pobierz aplikację',
-                popup: 'Na <span class="tiktok-icon"></span> musisz dotknąć <span class="three-dots"></span> a następnie dotknąć <span class="highlight">"Otwórz w przeglądarce"</span> aby pobrać aplikację za darmo.'
-            },
-            'pt': {
-                title: IS_ANDROID ? 'Procure "Wordy" no Google Play' : 'Procure "Wordy" na App Store',
-                download: 'Baixar aplicativo',
-                popup: 'No <span class="tiktok-icon"></span> você precisa tocar em <span class="three-dots"></span> e depois tocar em <span class="highlight">"Abrir no navegador"</span> para baixar o aplicativo gratuitamente.'
-            },
-            'ro': {
-                title: IS_ANDROID ? 'Căutați "Wordy" în Google Play' : 'Căutați "Wordy" în App Store',
-                download: 'Descărcați aplicația',
-                popup: 'Pe <span class="tiktok-icon"></span> trebuie să atingeți <span class="three-dots"></span> și apoi să atingeți <span class="highlight">"Deschide în browser"</span> pentru a descărca aplicația gratuit.'
-            },
-            'ru': {
-                title: IS_ANDROID ? 'Найдите "Wordy" в Google Play' : 'Найдите "Wordy" в App Store',
-                download: 'Скачать приложение',
-                popup: 'В <span class="tiktok-icon"></span> вам нужно нажать на <span class="three-dots"></span> а затем нажать <span class="highlight">"Открыть в браузере"</span> чтобы скачать приложение бесплатно.'
-            },
-            'sk': {
-                title: IS_ANDROID ? 'Hľadajte "Wordy" v Google Play' : 'Hľadajte "Wordy" v App Store',
-                download: 'Stiahnuť aplikáciu',
-                popup: 'Na <span class="tiktok-icon"></span> musíte ťuknúť na <span class="three-dots"></span> a potom ťuknúť na <span class="highlight">"Otvoriť v prehliadači"</span> na bezplatné stiahnutie aplikácie.'
-            },
-            'es': {
-                title: IS_ANDROID ? 'Busca "Wordy" en Google Play' : 'Busca "Wordy" en la App Store',
-                download: 'Descargar App',
-                popup: 'En <span class="tiktok-icon"></span> debes tocar <span class="three-dots"></span> y luego tocar <span class="highlight">"Abrir en el navegador"</span> para descargar la aplicación gratis.'
-            },
-            'sv': {
-                title: IS_ANDROID ? 'Sök efter "Wordy" på Google Play' : 'Sök efter "Wordy" i App Store',
-                download: 'Ladda ner app',
-                popup: 'På <span class="tiktok-icon"></span> måste du trycka på <span class="three-dots"></span> och sedan trycka på <span class="highlight">"Öppna i webbläsare"</span> för att ladda ner appen gratis.'
-            },
-            'th': {
-                title: IS_ANDROID ? 'ค้นหา "Wordy" ใน Google Play' : 'ค้นหา "Wordy" ใน App Store',
-                download: 'ดาวน์โหลดแอป',
-                popup: 'บน <span class="tiktok-icon"></span> คุณต้องแตะ <span class="three-dots"></span> แล้วแตะ <span class="highlight">"เปิดในเบราว์เซอร์"</span> เพื่อดาวน์โหลดแอปฟรี'
-            },
-            'tr': {
-                title: IS_ANDROID ? 'Google Play\'de "Wordy" arayın' : 'App Store\'da "Wordy" arayın',
-                download: 'Uygulamayı İndir',
-                popup: '<span class="tiktok-icon"></span>\'da <span class="three-dots"></span> simgesine dokunmanız ve ardından uygulamayı ücretsiz indirmek için <span class="highlight">"Tarayıcıda aç"</span> seçeneğine dokunmanız gerekir.'
-            },
-            'uk': {
-                title: IS_ANDROID ? 'Шукайте "Wordy" в Google Play' : 'Шукайте "Wordy" в App Store',
-                download: 'Завантажити додаток',
-                popup: 'У <span class="tiktok-icon"></span> вам потрібно натиснути на <span class="three-dots"></span> а потім натиснути <span class="highlight">"Відкрити в браузері"</span> щоб завантажити додаток безкоштовно.'
-            },
-            'vi': {
-                title: IS_ANDROID ? 'Tìm "Wordy" trên Google Play' : 'Tìm "Wordy" trên App Store',
-                download: 'Tải ứng dụng',
-                popup: 'Trên <span class="tiktok-icon"></span> bạn cần nhấn vào <span class="three-dots"></span> và sau đó nhấn vào <span class="highlight">"Mở trong trình duyệt"</span> để tải ứng dụng miễn phí.'
-            }
-        };
-
-        function detectUserLanguage() {
-            const browserLang = navigator.language || navigator.userLanguage;
-            const langCode = browserLang.toLowerCase().split('-')[0];
-            
-            if (langCode === 'zh') {
-                const fullLang = browserLang.toLowerCase();
-                if (fullLang.includes('tw') || fullLang.includes('hk') || fullLang.includes('mo')) {
-                    return 'zh_tw';
-                }
-                return 'zh_cn';
-            }
-            
-            return translations[langCode] ? langCode : 'en';
-        }
-
-        function updatePageLanguage() {
-            const lang = detectUserLanguage();
-            const trans = translations[lang];
-            
-            document.querySelector('.title').textContent = trans.title;
-            document.querySelector('.download-button').textContent = trans.download;
-            document.querySelector('.popup').innerHTML = trans.popup;
-            
-            if (lang === 'ar' || lang === 'he') {
-                document.body.style.direction = 'rtl';
-            }
-        }
-
-        // Track manual download button click
-        function trackDownloadClick() {
-            // Direct redirect to OneLink
-            window.location.href = finalURL;
-            return false;
-        }
-        
-        window.addEventListener('DOMContentLoaded', function() {
-            updatePageLanguage();
-            // Update download button href
-            const downloadBtn = document.getElementById('download-btn');
-            if (downloadBtn) {
-                downloadBtn.href = finalURL;
-            }
-        });
-    </script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: white;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        .container {
-            text-align: center;
-            padding: 40px;
-        }
-
-        .app-icon {
-            width: 120px;
-            height: 120px;
-            border-radius: 25px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            background: #f0f0f0;
-            margin-left: auto;
-            margin-right: auto;
-            background-image: url('appicon.png');
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
-        .title {
-            font-size: 28px;
-            font-weight: 600;
-            color: black;
-        }
-
-        .popup {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 350px;
-            width: 300px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            z-index: 1000;
-            font-size: 18px;
-            line-height: 1.4;
-            color: #333;
-        }
-
-        .popup::after {
-            content: '';
-            position: absolute;
-            top: -10px;
-            right: 10px;
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-bottom: 15px solid white;
-        }
-
-        .tiktok-icon {
-            display: inline-block;
-            width: 25px;
-            height: 25px;
-            background-image: url('tiktokicon.webp');
-            background-size: 80%;
-            background-position: center;
-            background-repeat: no-repeat;
-            border-radius: 50%;
-            margin: 0 5px;
-            vertical-align: middle;
-        }
-
-        .three-dots {
-            display: inline-block;
-            width: 25px;
-            height: 25px;
-            background: #666;
-            border-radius: 50%;
-            margin: 0 5px;
-            position: relative;
-            vertical-align: middle;
-        }
-
-        .three-dots::after {
-            content: '⋯';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .highlight {
-            color: rgb(0,122,255);
-            font-weight: bold;
-        }
-
-        .download-button {
-            display: inline-block;
-            background: rgb(0,122,255);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-size: 18px;
-            font-weight: 600;
-            margin-top: 20px;
-            box-shadow: 0 4px 15px rgba(0,122,255,0.3);
-            transition: all 0.3s ease;
-        }
-
-        .download-button:hover {
-            background: rgba(0,122,255,0.9);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,122,255,0.4);
-        }
-
-    </style>
-    <script>
-        // Automatic redirect to OneLink after page loads
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                window.location.href = finalURL;
-            }, 1000); // 1 second delay to show the page briefly
-        });
-    </script>
+/* széles kijelzőn (gép, iPad): bal oldalt a hero, jobbra a kártya */
+@media (min-width:760px){
+  .page{align-items:flex-start;padding-left:max(7vw,40px);padding-top:36px}
+  .hero{align-items:flex-start;text-align:left;margin:auto 0;max-width:min(46vw,620px)}
+  .h-title{font-size:clamp(42px,5vw,72px)}
+  .chips{justify-content:flex-start;max-width:none}
+  .orb{width:clamp(96px,11vw,150px)}
+  .sheet{left:auto;right:max(7vw,40px);bottom:auto;top:50%;width:420px;border-radius:32px;padding-bottom:28px;
+    transform:translateY(-46%);opacity:0;transition:transform .8s var(--spring),opacity .5s var(--ease)}
+  .is-open .sheet{transform:translateY(-50%);opacity:1}
+  .sheet::before,.scrim{display:none}
+}
+@media (max-height:640px){
+  .fine{display:none}
+  .sheet{padding-top:50px}
+  .s-title{font-size:25px}
+  .sub{font-size:14px;margin-top:8px}
+  .cta-wrap{margin-top:24px}
+  .steps{margin-top:14px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .cta.is-holding .fill{width:100%}
+}
+</style>
 </head>
 <body>
-    
-    <div class="container">
-        <div class="app-icon"></div>
-        <div class="title">Search "Wordy" on the App Store</div>
-        <a href="#" class="download-button" id="download-btn" onclick="trackDownloadClick()">Download App</a>
-    </div>
+<div class="sky" aria-hidden="true"><div class="stars"></div><div class="arc arc-1"></div><div class="arc arc-2"></div></div>
 
-    <div class="popup">
-        On <span class="tiktok-icon"></span> you need to tap on the <span class="three-dots"></span> and then tap on <span class="highlight">"Open in browser"</span> to download the app for free.
+<div class="page">
+  <div class="brand"><span class="disc"><img src="/assets/logo.png" alt="" width="30" height="30" /></span>Wordy</div>
+  <div class="hero">
+    <div class="orb" aria-hidden="true"><span class="orb-ring"></span><span class="orb-ball"><img src="/assets/orb-koala.png" alt="" /></span></div>
+    <p class="h-title"><span class="h1" data-i="h1">Tanulj nyelveket</span><span data-i="h2">filmekből.</span></p>
+    <div class="chips">
+      <span class="chip"><i style="background:var(--lime)"></i><b data-i="c1">Filmek</b></span>
+      <span class="chip"><i style="background:var(--aqua)"></i><b data-i="c2">Sorozatok</b></span>
+      <span class="chip"><i style="background:var(--amber)"></i><b data-i="c3">Szótanulás</b></span>
+      <span class="chip"><i style="background:var(--lime-soft)"></i><b data-i="c4">Kiejtés</b></span>
     </div>
+    <p class="rating" id="rating" hidden></p>
+  </div>
+</div>
+
+<div class="scrim" aria-hidden="true"></div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sTitle">
+  <div class="app-ico" aria-hidden="true">
+    <img src="/assets/app-icon.png" alt="" width="80" height="80" />
+    <span class="badge"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span>
+  </div>
+  <button class="close" id="closeBtn" type="button" data-i-label="close" aria-label="Bezárás" data-for="ios-app android-app"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+
+  <div class="sheet-in">
+  <p class="eyebrow">Wordy · <span data-i="eyebrow">ingyenes letöltés</span></p>
+
+  <h1 class="s-title" id="sTitle"><span class="t1" id="t1">Töltsd le</span><span class="t2" id="t2">az appot.</span></h1>
+
+  <p class="sub" data-for="ios-app" data-i="subIosApp">Ennek az appnak a böngészőjéből az App Store nem mindig nyílik meg. Így egy mozdulat:</p>
+  <p class="sub" data-for="android-app" data-i="subAndroidApp">Ennek az appnak a böngészőjéből is egy koppintás: megnyílik a Google Play app, ott csak a Telepítés gomb marad.</p>
+  <p class="sub" data-for="ios android" data-i="subBrowser">Ha pár másodperc alatt nem nyílik meg, koppints a gombra.</p>
+  <p class="sub" data-for="desktop" data-i="subDesktop">A kamerával olvasd be, és a telefonod magától a megfelelő áruházba visz.</p>
+
+  <!-- iOS beépített böngésző: lenyomva tartós gomb. A href az App Store; a menüből a „Link megnyitása” már az appon kívül nyitja meg. -->
+  <div class="cta-wrap" data-for="ios-app android-app ios android">
+    <span class="arrow l" aria-hidden="true" data-for="ios-app android-app"><svg viewBox="0 0 34 44"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9b8ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><path d="M12 1.5h10a1.5 1.5 0 0 1 1.5 1.5v20h7.2c1.3 0 2 1.6 1.1 2.5L18.1 41.6a1.5 1.5 0 0 1-2.2 0L2.2 25.5c-.9-.9-.2-2.5 1.1-2.5h7.2V3A1.5 1.5 0 0 1 12 1.5z" fill="url(#ag)" stroke="rgba(255,255,255,.9)" stroke-width="1"/></svg></span>
+    <span class="arrow r" aria-hidden="true" data-for="ios-app android-app"><svg viewBox="0 0 34 44"><path d="M12 1.5h10a1.5 1.5 0 0 1 1.5 1.5v20h7.2c1.3 0 2 1.6 1.1 2.5L18.1 41.6a1.5 1.5 0 0 1-2.2 0L2.2 25.5c-.9-.9-.2-2.5 1.1-2.5h7.2V3A1.5 1.5 0 0 1 12 1.5z" fill="url(#ag)" stroke="rgba(255,255,255,.9)" stroke-width="1"/></svg></span>
+    <a class="cta" id="cta" href="https://apps.apple.com/app/id6670703228" aria-describedby="lepesek">
+      <span class="fill"></span>
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12V6.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M12.2 10.6V9.6a1.6 1.6 0 0 1 3.2 0v1.4"/><path d="M15.4 11v-.2a1.6 1.6 0 0 1 3.2 0V15a6.5 6.5 0 0 1-6.5 6.5h-.5a6.3 6.3 0 0 1-5.2-2.7l-2.2-3.2a1.6 1.6 0 0 1 2.5-2L9 15.6"/></svg></span>
+      <span class="lbl" id="ctaLbl">Tartsd lenyomva a megnyitáshoz</span>
+    </a>
+  </div>
+
+  <ol class="steps" id="lepesek" data-for="ios-app">
+    <li id="step1" class="is-now"><span class="n">1</span><span data-i="step1">Tartsd lenyomva a lila gombot</span></li>
+    <li id="step2"><span class="n">2</span><span><span data-i="step2">Koppints rá:</span>&nbsp; <span class="menu-pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.4"/><path d="m10.6 5.4-1.7 3.5-3.5 1.7 1.7-3.5z" fill="currentColor" stroke-linejoin="round"/></svg><span data-i="openLink">Link megnyitása</span></span></span></li>
+  </ol>
+
+  <div class="bar" data-for="ios android"><i></i></div>
+
+  <img class="qr" data-for="desktop" src="/assets/qr.svg" alt="QR: Wordy" width="168" height="168" />
+  <div class="stores" data-for="desktop">
+    <a class="store" data-store="ios" href="https://apps.apple.com/app/id6670703228" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.3-3.5zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.57-1.21z"/></svg><span><small data-i="dlIosS">Letöltés az</small><b data-i="dlIosB">App Store-ból</b></span></a>
+    <a class="store" data-store="android" href="https://play.google.com/store/apps/details?id=com.appalex.learnlanguages" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.6 2.3c-.3.2-.4.6-.4 1.1v17.2c0 .5.1.9.4 1.1l9.3-9.7-9.3-9.7zm10.4 8.6 2.7-2.8L6.3 1.6c-.3-.2-.6-.2-.9-.1L15 10.9zm0 2.2-9.6 9.4c.3.1.6.1.9-.1l11.4-6.5-2.7-2.8zm4.1-4.1-2.9 3 2.9 3 3.2-1.8c.9-.5.9-1.9 0-2.4L19.1 9z"/></svg><span><small data-i="dlAndS">Letöltés a</small><b data-i="dlAndB">Google Playről</b></span></a>
+  </div>
+
+  <div class="alt" data-for="ios-app android-app">
+    <button class="ghost" id="helpBtn" type="button" aria-expanded="false" aria-controls="help"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.4"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.3"/><circle cx="8" cy="11.4" r=".5" fill="currentColor"/></svg><span data-i="help">Nem nyílik meg?</span></button>
+    <a class="ghost" id="chromeBtn" data-for="android-app" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.4"/><circle cx="8" cy="8" r="2.4"/><path d="M8 5.6h6M5.9 9.2 2.9 4M10.1 9.2 7 14.3"/></svg><span data-i="chrome">Megnyitás Chrome-ban</span></a>
+  </div>
+
+  <div class="help" id="help" hidden>
+    <p data-for="ios-app" data-i="helpIos"><strong>Másik út:</strong> koppints a jobb felső <span class="k">⋯</span> gombra, és válaszd a <strong>Megnyitás böngészőben</strong> lehetőséget.</p>
+    <p data-for="android-app" data-i="helpAndroid"><strong>Másik út:</strong> koppints a jobb felső <span class="k">⋮</span> menüre, és válaszd a <strong>Megnyitás böngészőben</strong> lehetőséget.</p>
+    <p data-i="helpCopy">Vagy másold ki a linket, és illeszd be a böngésződ címsorába.</p>
+    <p style="margin-top:12px"><button class="ghost" id="copyBtn" type="button" style="color:var(--ink)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.2" y="5.2" width="8.6" height="8.6" rx="2"/><path d="M10.8 5.2V3.6a1.4 1.4 0 0 0-1.4-1.4H3.6a1.4 1.4 0 0 0-1.4 1.4v5.8a1.4 1.4 0 0 0 1.4 1.4h1.6"/></svg><span data-i="copy">Link másolása</span></button></p>
+  </div>
+
+  <p class="fine" data-for="ios-app android-app desktop" data-i="fine">Ingyenes · iPhone-ra és Androidra</p>
+  </div>
+</section>
+
+<div class="corner" id="corner" hidden aria-hidden="true"><span class="bubble" id="cornerTxt">⋯</span><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28 27 7M12 7h15v15"/></svg></div>
+<button class="reopen" id="reopen" type="button" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg><span data-i="reopen">Letöltés</span></button>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<noscript><p style="position:fixed;left:0;right:0;bottom:24px;text-align:center;z-index:9"><a href="https://apps.apple.com/app/id6670703228">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.appalex.learnlanguages">Google Play</a></p></noscript>
+
+<script src="/i18n.js"></script>
+<script>
+/*
+ * Wordy escape page (get.wordy.info).
+ * TikTok (and other in-app browsers) often refuse to open the store:
+ *  - iOS in-app: the button is a real App Store link; long-press brings up the iOS menu and
+ *    "Open Link" leaves the app. Plain tap tries itms-apps://; if swallowed, we ask for a long-press.
+ *  - Android in-app: intent:// straight into the Google Play app.
+ *  - Real browser (Safari/Chrome): redirect through the AppsFlyer OneLink (records the click).
+ *  - Desktop: QR + both store buttons.
+ * Test: ?mod=ios-app|android-app|ios|android|desktop [&app=instagram] [&lang=en]  (nothing navigates, events go to console)
+ */
+(function (w, d, nav, loc) {
+  var ua = nav.userAgent || '';
+  var qs = loc.search;
+  var isAndroid = /android/i.test(ua);
+  var isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1);
+  var DEV = loc.protocol === 'file:' || /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$|\.(local|test|localhost)$/.test(loc.hostname);
+
+  var src = w.__w || { app: '', handle: '', plat: '' };
+  var app = src.app;
+  if (!app && isAndroid && /; wv\)/.test(ua)) app = 'webview';
+  if (!app && isIos && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) app = 'webview';
+
+  var mod = isIos ? (app ? 'ios-app' : 'ios') : isAndroid ? (app ? 'android-app' : 'android') : 'desktop';
+  var forced = (qs.match(/[?&]mod=(ios-app|android-app|ios|android|desktop)\b/) || [])[1];
+  var TEST = !!forced;
+  if (forced) {
+    mod = forced;
+    var fApp = (qs.match(/[?&]app=([a-z]+)/) || [])[1];
+    if (fApp) app = fApp; else if (!app && /-app$/.test(mod)) app = 'tiktok';
+  }
+  var ext = /[?&]ext=1\b/.test(qs);
+
+  // ---- language: device language (it matches the iOS "Open Link" menu wording) ----
+  var T = w.__T || {};
+  var want = ((qs.match(/[?&]lang=([a-z]{2})/) || [])[1] || (nav.languages && nav.languages[0]) || nav.language || 'en').toLowerCase();
+  var lang = want.slice(0, 2);
+  if (lang === 'nb' || lang === 'nn') lang = 'no';
+  if (!T[lang]) lang = 'en';
+  var L = T[lang] || {};
+  var EN = T.en || {};
+  function t(k) { return L[k] != null ? L[k] : EN[k] != null ? EN[k] : ''; }
+  var root = d.documentElement;
+  root.lang = lang;
+  if (lang === 'ar' || lang === 'he') root.dir = 'rtl';
+
+  // ---- source -> AppsFlyer + App Store campaign ----
+  // Types: owned = our own accounts, ugc = Wordy creator program accounts, influencer = everyone else.
+  var REG = {
+    wordyapp: 'owned', 'wordy.app': 'owned', wordymagyar: 'owned', 'wordy.magyar': 'owned', language_learning_wordy: 'owned', qr: 'owned',
+    'heywordy.app': 'owned', 'heyword.app': 'owned', alex_wordy: 'owned', 'wordy.shadowing': 'owned', 'bogyo.sanyi': 'owned', tiktokprofile: 'owned', default: 'owned',
+    adri: 'ugc', hanga: 'ugc', kira: 'ugc', hanna: 'ugc', betti: 'ugc', brenda: 'ugc', fanni: 'ugc', lili: 'ugc', marcell: 'ugc', dorka: 'ugc', nicole: 'ugc',
+    'wordy.adri': 'ugc', 'wordy.hanga': 'ugc', 'wordy.kira': 'ugc', 'wordy.hanna': 'ugc', 'wordy.betti': 'ugc', wordy_brenda: 'ugc',
+    'krys.learningspanish': 'ugc', 'ariel.speaksspanish': 'ugc', 'tavi.learningspanish': 'ugc',
+    'emma.spanishlearning': 'ugc', 'anna.learningspanish': 'ugc'
+  };
+  // Old campaign names that carried the platform in the name.
+  var ALIAS = { speakeasymatyastt: ['speakeasymatyas', 'tiktok'], speakeasymatyasyt: ['speakeasymatyas', 'youtube'],
+    speakeasymatyasfb: ['speakeasymatyas', 'facebook'], napiangoltt: ['napi.angol', 'tiktok'], napiangol: ['napi.angol', ''] };
+  var al = ALIAS[src.handle];
+  if (al) { src.handle = al[0]; src.plat = src.plat || al[1]; }
+  var handle = src.handle;
+  var type = handle ? (REG[handle] || 'influencer') : 'owned';
+  var PID = { owned: 'owned_social', ugc: 'ugc', influencer: 'influencer' }[type];
+  var channel = src.plat || (app && app !== 'webview' ? app : 'web');
+  var campaign = handle || 'bio';
+
+  var IOS_ID = '6670703228', PKG = 'com.appalex.learnlanguages';
+  // Apple App Store Connect provider token (Analytics > Campaigns). Empty = no Apple campaign params.
+  var PT = '127250705';
+  var ct = (campaign + '_' + channel).replace(/[^a-z0-9_]/g, '_').slice(0, 30);
+  var ASQ = PT ? '?pt=' + PT + '&ct=' + encodeURIComponent(ct) + '&mt=8' : '';
+  var APP_STORE = 'https://apps.apple.com/app/id' + IOS_ID + ASQ;
+  var ITMS = 'itms-apps://apps.apple.com/app/id' + IOS_ID + ASQ;
+
+  function afParams(method) {
+    var p = { pid: PID, c: campaign, af_channel: channel, af_sub1: handle || 'none', af_sub2: app || 'none', af_sub3: mod, af_sub4: method || '' };
+    if (handle) p.deep_link_value = 'ref_' + handle;
+    var ad = (qs.match(/[?&]af_ad=([^&#]*)/) || [])[1];
+    if (ad) { try { p.af_ad = decodeURIComponent(ad).slice(0, 80); } catch (e) {} }
+    var out = [];
+    for (var k in p) if (p[k]) out.push(k + '=' + encodeURIComponent(p[k]));
+    return out.join('&');
+  }
+  var ONELINK = function (method) { return 'https://app.wordy.info/0206?' + afParams(method); };
+  var PLAY = 'https://play.google.com/store/apps/details?id=' + PKG + '&referrer=' + encodeURIComponent(afParams('play'));
+  var PLAY_INTENT = 'intent://details?id=' + PKG + '&referrer=' + encodeURIComponent(afParams('intent')) +
+    '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(ONELINK('intent_fallback')) + ';end';
+  var CHROME_INTENT = 'intent://get.wordy.info' + loc.pathname + (qs ? qs + '&' : '?') + 'ext=1' +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(ONELINK('chrome_fallback')) + ';end';
+
+  // AppsFlyer click without redirect: lets probabilistic (iOS) and referrer (Android) matching see the click.
+  var clicked = false;
+  function afClick(method) {
+    if (clicked) return; clicked = true;
+    var u = ONELINK(method) + '&redirect=false';
+    if (TEST || DEV) { try { console.log('[af click]', u); } catch (e) {} return; }
+    try { fetch(u, { mode: 'no-cors', keepalive: true, credentials: 'omit' }); } catch (e) { try { new Image().src = u; } catch (e2) {} }
+  }
+
+  var $ = function (id) { return d.getElementById(id); };
+  root.setAttribute('data-mod', mod);
+
+  // ---- events: PostHog (EU), anonymous, no person profiles ----
+  var PH_KEY = 'phc_vyzVINvkAV3kzgQW2Mb4CYvzgmkr439gPm6Ks2r663p';
+  var did;
+  try { did = localStorage.getItem('w_did'); if (!did) { did = 'web_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('w_did', did); } }
+  catch (e) { did = 'web_' + Math.random().toString(36).slice(2, 12); }
+  function track(name, data) {
+    data = data || {};
+    data.escape_mode = mod; data.inapp = app || 'none'; data.handle = handle || 'none'; data.link_type = type;
+    data.channel = channel; data.lang = lang; data.$current_url = loc.href; data.$referrer = d.referrer || '';
+    data.$process_person_profile = false; data.$lib = 'get.wordy.info';
+    if (TEST || DEV) { try { console.log('[event]', name, data); } catch (e) {} return; }
+    try {
+      fetch('https://eu.i.posthog.com/i/v0/e/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ api_key: PH_KEY, event: name, distinct_id: did, properties: data, timestamp: new Date().toISOString() }) });
+    } catch (e) { /* never block navigation */ }
+  }
+  function go(url, label) {
+    if (TEST) { try { console.log('[test] would open:', label, url); } catch (e) {} toast(t('testMode') + ' ' + label); return; }
+    loc.href = url;
+  }
+
+  // ---- texts ----
+  var APPN = L.apps || {};
+  var appName = APPN[app] || (app && app !== 'webview' && EN.apps && EN.apps[app]) || '';
+  var inApp = appName ? t('inApp').replace('{app}', appName) : t('inAppX');
+  if (lang === 'hu') inApp = (L.appsHu && L.appsHu[app]) || L.inAppX;
+  var br = mod.indexOf('android') === 0 ? 'Chrome' : 'Safari';
+  function fill(s) { return String(s).replace(/\{inApp\}/g, inApp).replace(/\{br\}/g, br); }
+  var els = d.querySelectorAll('[data-i]');
+  for (var i = 0; i < els.length; i++) { var v = t(els[i].getAttribute('data-i')); if (v) els[i].innerHTML = fill(v); }
+  var lab = d.querySelectorAll('[data-i-label]');
+  for (i = 0; i < lab.length; i++) { var lv = t(lab[i].getAttribute('data-i-label')); if (lv) lab[i].setAttribute('aria-label', lv); }
+  if (L.title) d.title = L.title;
+
+  var shown = d.querySelectorAll('[data-for]');
+  for (var j = 0; j < shown.length; j++) {
+    if ((' ' + shown[j].getAttribute('data-for') + ' ').indexOf(' ' + mod + ' ') < 0) shown[j].hidden = true;
+  }
+
+  var cta = $('cta'), lbl = $('ctaLbl');
+  var TITLE = { 'ios-app': 'tIosApp', 'android-app': 'tAndroidApp', ios: 'tIos', android: 'tAndroid', desktop: 'tDesktop' };
+  var tt = t(TITLE[mod]) || ['', ''];
+  $('t1').textContent = tt[0]; $('t2').textContent = tt[1];
+  var CTA = { 'ios-app': t('ctaIosApp'), 'android-app': t('ctaAndroid'), ios: t('ctaIos'), android: t('ctaAndroid') };
+  if (CTA[mod]) lbl.textContent = CTA[mod];
+  if (mod === 'android-app') cta.href = PLAY_INTENT;
+  if (mod === 'android') cta.href = ONELINK('button');
+  if (mod === 'ios' || mod === 'ios-app') cta.href = APP_STORE;
+  var stIos = d.querySelector('.store[data-store="ios"]'), stAnd = d.querySelector('.store[data-store="android"]');
+  if (stIos) stIos.href = APP_STORE;
+  if (stAnd) stAnd.href = PLAY;
+  if (mod === 'ios' || mod === 'android') { cta.querySelector('.ico').hidden = true; }
+
+  // ---- helpers ----
+  var toastT;
+  function toast(s) {
+    var el = $('toast'); el.textContent = s; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+  var left = false;
+  function visible() { return d.visibilityState !== 'hidden' && !left; }
+  w.addEventListener('pagehide', function () { left = true; });
+  w.addEventListener('blur', function () { left = true; });
+  d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') left = true; });
+
+  function help(open, why) {
+    var h = $('help'), b = $('helpBtn'), c = $('corner');
+    if (!h) return;
+    h.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var corner = open && (mod === 'ios-app' || mod === 'android-app');
+    c.hidden = !corner;
+    root.classList.toggle('sugo-nyitva', corner);
+    $('cornerTxt').textContent = (mod === 'android-app' ? '⋮' : '⋯') + ' ' + t('cornerTap');
+    layout();
+    if (open) track('escape_help', { reason: why || 'button' });
+  }
+  $('helpBtn') && $('helpBtn').addEventListener('click', function () { help($('help').hidden); });
+
+  $('copyBtn').addEventListener('click', function () {
+    var url = 'https://get.wordy.info' + loc.pathname + qs.replace(/[?&]mod=[^&]*/g, '').replace(/^&/, '?');
+    var done = function () { toast(t(mod === 'android-app' ? 'copiedAndroid' : 'copiedIos')); track('escape_copy'); };
+    var legacy = function () {
+      var x = d.createElement('textarea'); x.value = url; x.setAttribute('readonly', '');
+      x.style.cssText = 'position:fixed;top:-100px;opacity:0'; d.body.appendChild(x); x.select();
+      try { x.setSelectionRange(0, url.length); d.execCommand('copy'); done(); } catch (e) { toast(url); }
+      d.body.removeChild(x);
+    };
+    if (nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(url).then(done, legacy); else legacy();
+  });
+
+  // ---- phone layout: the hero only uses the free space above the sheet ----
+  var sheetEl = $('sheet'), closed = false;
+  function layout() {
+    if (w.innerWidth >= 760) { root.classList.remove('kompakt', 'mini', 'no-orb'); root.style.removeProperty('--orb'); return; }
+    var sh = closed ? 90 : sheetEl.offsetHeight + 44;
+    var brandB = d.querySelector('.brand').getBoundingClientRect().bottom;
+    var room = w.innerHeight - sh - brandB;
+    var kompakt = room < 330, mini = room < 92;
+    var text = mini ? 0 : kompakt ? 96 : 196;
+    var orb = Math.max(0, Math.min(124, room - text - 30));
+    root.classList.toggle('kompakt', kompakt);
+    root.classList.toggle('mini', mini);
+    root.classList.toggle('no-orb', orb < 52);
+    root.style.setProperty('--orb', orb + 'px');
+  }
+  layout();
+  w.addEventListener('resize', layout);
+
+  $('closeBtn').addEventListener('click', function () {
+    closed = true; layout();
+    root.classList.remove('is-open', 'sugo-nyitva'); $('reopen').hidden = false; $('corner').hidden = true;
+  });
+  $('reopen').addEventListener('click', function () {
+    closed = false; layout();
+    $('reopen').hidden = true; root.classList.add('is-open');
+  });
+
+  // ---- iOS in-app: long-press ----
+  if (mod === 'ios-app') {
+    var t0 = 0, holdT, held = false;
+    var holdDone = function () {
+      if (held) return; held = true;
+      $('step1').classList.remove('is-now'); $('step2').classList.add('is-now');
+      lbl.textContent = t('nowPrefix') + ' ' + t('openLink');
+      track('escape_store_click', { method: 'long_press' });
+    };
+    var down = function () {
+      t0 = Date.now(); cta.classList.add('is-holding');
+      afClick('long_press');
+      if (!held) lbl.textContent = t('holding');
+      clearTimeout(holdT); holdT = setTimeout(holdDone, 520);
+    };
+    var up = function () {
+      clearTimeout(holdT); cta.classList.remove('is-holding');
+      if (Date.now() - t0 >= 420) holdDone();
+      else if (!held) lbl.textContent = CTA['ios-app'];
+    };
+    // passive listeners: preventDefault here would kill the iOS link menu
+    cta.addEventListener('pointerdown', down, { passive: true });
+    cta.addEventListener('pointerup', up, { passive: true });
+    cta.addEventListener('pointercancel', up, { passive: true });
+    cta.addEventListener('pointerleave', up, { passive: true });
+    cta.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (Date.now() - t0 >= 420) return;
+      left = false;
+      afClick('itms_apps');
+      track('escape_store_click', { method: 'itms_apps' });
+      go(ITMS, 'App Store (itms-apps)');
+      setTimeout(function () {
+        if (!visible()) return;
+        cta.classList.remove('is-shake'); void cta.offsetWidth; cta.classList.add('is-shake');
+        lbl.textContent = t('dontTap');
+        setTimeout(function () { if (!held) lbl.textContent = CTA['ios-app']; }, 2600);
+      }, TEST ? 600 : 1300);
+    });
+  }
+
+  // ---- Android in-app: intent into the Google Play app ----
+  var KEY = 'w_tt_intent';
+  if (mod === 'android-app') {
+    var tryAndroid = function (url, label, method) {
+      left = false;
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      afClick(method);
+      track('escape_store_click', { method: method });
+      go(url, label);
+      setTimeout(function () { if (visible()) help(true, 'not_opened'); }, TEST ? 900 : 1600);
+    };
+    cta.addEventListener('click', function (e) { e.preventDefault(); tryAndroid(PLAY_INTENT, 'Google Play (intent)', 'intent'); });
+    $('chromeBtn').addEventListener('click', function (e) { e.preventDefault(); tryAndroid(CHROME_INTENT, 'Chrome (intent)', 'chrome_intent'); });
+    var cameBack = function () { try { if (sessionStorage.getItem(KEY)) help(true, 'came_back'); } catch (e) {} };
+    w.addEventListener('pageshow', function (e) { if (e.persisted) cameBack(); });
+    cameBack();
+  }
+
+  // ---- real browser: straight on through the OneLink ----
+  if (mod === 'ios' || mod === 'android') {
+    var target = ONELINK('auto_redirect');
+    cta.href = target;
+    var nav0 = w.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (ext) track('escape_success', { method: 'chrome_intent' });
+    if (nav0 && nav0.type === 'back_forward') { d.querySelector('.bar').hidden = true; }
+    else {
+      track('escape_store_click', { method: 'auto_redirect' });
+      setTimeout(function () { if (TEST) { go(target, 'OneLink'); return; } loc.replace(target); }, 1100);
+    }
+    cta.addEventListener('click', function () { track('escape_store_click', { method: 'button' }); });
+  }
+
+  if (mod === 'desktop') {
+    if (stIos) stIos.addEventListener('click', function () { track('escape_store_click', { method: 'desktop_ios' }); });
+    if (stAnd) stAnd.addEventListener('click', function () { track('escape_store_click', { method: 'desktop_android' }); });
+  }
+
+  track('escape_view', {});
+
+  // Meta in-app browsers let the store open without the long-press trick: go straight away, the guide stays as fallback.
+  var AUTO = { instagram: 1, facebook: 1, messenger: 1, threads: 1 };
+  if (AUTO[app] && (mod === 'ios-app' || mod === 'android-app')) {
+    afClick('auto_inapp');
+    track('escape_store_click', { method: 'auto_inapp' });
+    setTimeout(function () {
+      left = false;
+      go(mod === 'ios-app' ? APP_STORE : PLAY_INTENT, 'auto (' + app + ')');
+      setTimeout(function () { if (visible()) track('escape_auto_stuck', {}); }, 2500);
+    }, 350);
+  }
+
+  // ---- live App Store rating (JSONP; hidden if it doesn't come) ----
+  w.__wRating = function (r) {
+    try {
+      var a = r && r.results && r.results[0];
+      if (!a || !a.userRatingCount || a.userRatingCount < 5) return;
+      var v = (Math.floor(a.averageUserRating * 10) / 10).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      var el = $('rating');
+      el.innerHTML = '<b>★ ' + v + '</b> · ' + t('rating').replace('{n}', a.userRatingCount.toLocaleString(lang));
+      el.hidden = false;
+    } catch (e) {}
+  };
+  var region = (want.split('-')[1] || { hu: 'hu', de: 'de', fr: 'fr', es: 'es', it: 'it', nl: 'nl', pl: 'pl', pt: 'br', ro: 'ro', tr: 'tr', ja: 'jp', ko: 'kr' }[lang] || 'us').toLowerCase();
+  if (!/^[a-z]{2}$/.test(region)) region = 'us';
+  var js = d.createElement('script');
+  js.src = 'https://itunes.apple.com/lookup?id=' + IOS_ID + '&country=' + region + '&callback=__wRating';
+  js.async = true; d.head.appendChild(js);
+
+  var open = function () { requestAnimationFrame(function () { root.classList.add('is-open'); }); };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(open, 280); });
+  else setTimeout(open, 280);
+})(window, document, navigator, location);
+</script>
 </body>
 </html>

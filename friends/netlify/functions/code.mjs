@@ -26,7 +26,7 @@ async function sendAlert({ subject, text }) {
   const { ALERT_FORM, URL: site } = process.env;
   if (!ALERT_FORM || !site) throw new Error('ALERT_FORM is not set');
   const answer = await fetch(`${site}/`, {
-    method: 'POST', signal: AbortSignal.timeout(8000),
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ 'form-name': ALERT_FORM, subject, message: text }).toString(),
   });

@@ -17,16 +17,20 @@ function liveStore() {
   };
 }
 
-/** The letter to the owner. Address, sender and key are settings of the site, never in the code. */
+/**
+ * The letter to the owner goes through a form of this same site: the hosting mails every new entry of that form
+ * to the address set there, so no mail key is needed. The form's name is random (see deploy.sh) and is a setting
+ * of the site: who does not know it cannot write to the owner.
+ */
 async function sendAlert({ subject, text }) {
-  const { ALERT_TO, ALERT_FROM, RESEND_API_KEY } = process.env;
-  if (!ALERT_TO || !ALERT_FROM || !RESEND_API_KEY) throw new Error('ALERT_TO, ALERT_FROM or RESEND_API_KEY is not set');
-  const answer = await fetch('https://api.resend.com/emails', {
+  const { ALERT_FORM, URL: site } = process.env;
+  if (!ALERT_FORM || !site) throw new Error('ALERT_FORM is not set');
+  const answer = await fetch(`${site}/`, {
     method: 'POST', signal: AbortSignal.timeout(8000),
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: ALERT_FROM, to: [ALERT_TO], subject, text }),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ 'form-name': ALERT_FORM, subject, message: text }).toString(),
   });
-  if (!answer.ok) throw new Error(`the mail service answered ${answer.status}`);
+  if (!answer.ok) throw new Error(`the alert form answered ${answer.status}`);
 }
 
 export default (request, context) => respond(request, {

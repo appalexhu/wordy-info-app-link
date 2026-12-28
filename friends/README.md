@@ -18,15 +18,17 @@ The letter that would go to the owner is printed in the terminal at the 6th new 
 - 5 new codes a day per connection, 30 a day in total
 - more than 5 new codes in 24 hours, or no valid code left: a letter to the owner, at most one in 24 hours
 
-## Settings of the live site
+## The live site
 
-`ALERT_TO`, `ALERT_FROM`, `RESEND_API_KEY`. Never in the code. Without them the page works, only the letter is missing.
+Netlify site `wordy-friends`. `./deploy.sh` makes a draft, `./deploy.sh --prod` the live one.
+The setting `ALERT_FORM` is the random name of the form that carries the letter to the owner. The address the letter goes to
+is set in Netlify (Forms > Submission notifications), never in the code. Without it the page works, only the letter is missing.
 
 ## Loading codes
 
     npm install
     node make-pool.mjs <list from the store> <batch name> <expiry YYYY-MM-DD> pool.json
-    netlify blobs:set friends-access pool/ios --input pool.json        # or pool/android
+    NETLIFY_SITE_ID=<site id> netlify blobs:set friends-access pool/ios --input pool.json        # or pool/android
 
 A new batch needs a new batch name. Do not commit the lists; delete them after loading.
 

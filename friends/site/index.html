@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wordy barátoknak</title>
+<meta name="description" content="Örökös hozzáférés a Wordyhez, barátoknak ingyen.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#dcd7ff">
+<meta property="og:title" content="Wordy barátoknak">
+<meta property="og:description" content="Örökös hozzáférés, ingyen.">
+<meta property="og:image" content="https://discount.wordy.info/assets/og.jpg">
+<link rel="icon" type="image/png" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="panel" id="panel" data-view="form">
+  <header class="bar">
+    <a class="brand" href="https://wordy.info/hu"><img src="/assets/app-icon.png" alt="" width="40" height="40">Wordy</a>
+    <button class="lang" id="lang" type="button"></button>
+  </header>
+
+  <section class="intro" id="intro">
+    <h1 data-t="title"></h1>
+    <p data-t="lead"></p>
+  </section>
+  <img class="koala" id="koala" src="/assets/koala-ticket.webp" alt="" width="930" height="960">
+
+  <form class="card" id="form" novalidate>
+    <div class="field">
+      <label for="name" data-t="name"></label>
+      <input id="name" name="name" autocomplete="name" autocapitalize="words" maxlength="60" enterkeyhint="next" aria-describedby="name-error">
+      <p class="error" id="name-error"></p>
+    </div>
+    <div class="field">
+      <label for="email" data-t="email"></label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="next" aria-describedby="email-error">
+      <p class="error" id="email-error"></p>
+    </div>
+    <fieldset class="field">
+      <legend data-t="how"></legend>
+      <div class="choice">
+        <label><input type="radio" name="how" value="me"><span data-t="howMe"></span></label>
+        <label><input type="radio" name="how" value="friend"><span data-t="howFriend"></span></label>
+      </div>
+      <p class="error" id="how-error"></p>
+      <div class="more" id="friend-row" hidden>
+        <label for="friend" data-t="friend"></label>
+        <input id="friend" name="friend" autocomplete="off" autocapitalize="words" maxlength="60" enterkeyhint="done" aria-describedby="friend-error">
+        <p class="error" id="friend-error"></p>
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend data-t="phone"></legend>
+      <div class="choice">
+        <label><input type="radio" name="platform" value="ios"><span>iPhone</span></label>
+        <label><input type="radio" name="platform" value="android"><span>Android</span></label>
+      </div>
+      <p class="error" id="platform-error"></p>
+    </fieldset>
+    <div class="extra" aria-hidden="true"><label>Nickname <input name="nickname" tabindex="-1" autocomplete="off"></label></div>
+    <p class="notice" id="notice" role="alert" hidden></p>
+    <button class="main" id="send" type="submit"><span data-t="send"></span></button>
+    <p class="small" data-t="once"></p>
+  </form>
+
+  <section class="card result" id="result" tabindex="-1" hidden>
+    <p class="again" id="again" hidden></p>
+    <div class="qr" id="qr" hidden><div id="qr-code"></div><p data-t="qr"></p></div>
+    <ol class="steps" id="steps"></ol>
+    <a class="main" id="redeem" rel="noreferrer"></a>
+    <div class="code">
+      <div><span data-t="yourCode"></span><strong id="code"></strong></div>
+      <button type="button" id="copy" data-t="copy"></button>
+    </div>
+    <p class="small" id="manual"></p>
+    <p class="small"><span data-t="help"></span> <a id="contact" data-t="contact"></a></p>
+  </section>
+</main>
+<script src="/texts.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
